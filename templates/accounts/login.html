@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Đăng nhập – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="min-h-[78vh] grid place-items-center px-4 py-12">
+  <div class="w-full max-w-md panel p-8">
+    <p class="section-kicker text-center">Tài khoản</p>
+    <h1 class="text-3xl font-bold text-center mb-2">Đăng nhập</h1>
+    <p class="text-slate-500 text-sm mb-7 text-center">Chào mừng bạn quay lại {{ hotel_name }}.</p>
+    <form method="post" class="space-y-4">{% csrf_token %}
+      <div>{{ form.username.label_tag }}{{ form.username }}</div>
+      <div>{{ form.password.label_tag }}{{ form.password }}</div>
+      {% if form.errors %}<p class="text-rose-600 text-sm bg-rose-50 border border-rose-100 rounded-xl px-3 py-2">Sai tên đăng nhập hoặc mật khẩu.</p>{% endif %}
+      <button class="btn-primary w-full !py-3">Đăng nhập</button>
+    </form>
+    <p class="text-sm text-slate-500 mt-6 text-center">Chưa có tài khoản? <a href="{% url 'accounts:register' %}" class="text-brand-700 font-semibold">Đăng ký</a></p>
+  </div>
+</div>
+{% endblock %}

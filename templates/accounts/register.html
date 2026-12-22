@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Đăng ký – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="min-h-[78vh] grid place-items-center px-4 py-12">
+  <div class="w-full max-w-md panel p-8">
+    <p class="section-kicker text-center">Tài khoản</p>
+    <h1 class="text-3xl font-bold text-center mb-2">Tạo tài khoản</h1>
+    <p class="text-slate-500 text-sm mb-7 text-center">Đăng ký để đặt phòng nhanh hơn.</p>
+    <form method="post" class="space-y-4">{% csrf_token %}
+      {% for field in form %}
+      <div><label>{{ field.label }}</label>{{ field }}{% if field.errors %}<p class="text-rose-600 text-xs mt-1">{{ field.errors|striptags }}</p>{% endif %}</div>
+      {% endfor %}
+      <button class="btn-primary w-full !py-3">Đăng ký</button>
+    </form>
+    <p class="text-sm text-slate-500 mt-6 text-center">Đã có tài khoản? <a href="{% url 'accounts:login' %}" class="text-brand-700 font-semibold">Đăng nhập</a></p>
+  </div>
+</div>
+{% endblock %}

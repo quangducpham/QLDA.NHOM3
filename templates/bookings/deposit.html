@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Nộp cọc đặt phòng {{ room.room_number }} – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-10">
+  <div class="mb-6">
+    <p class="text-xs font-semibold tracking-widest text-brand-700 uppercase">Bước 1 / 2</p>
+    <h1 class="text-2xl font-bold mt-1">Nộp cọc trước khi đặt phòng</h1>
+    <p class="text-slate-500 mt-1">Phòng {{ room.room_number }} · {{ room.category.name }} · {{ room.price_per_night|money }}đ/đêm</p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+    <form method="post" class="bg-white rounded-2xl shadow-sm p-6 space-y-5">{% csrf_token %}
+      {{ form.room_id }}
+      <h2 class="font-bold text-lg">Thông tin lưu trú</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label>{{ form.check_in.label }}</label>{{ form.check_in }}<div class="text-rose-600 text-xs">{{ form.check_in.errors }}</div></div>
+        <div><label>{{ form.check_out.label }}</label>{{ form.check_out }}<div class="text-rose-600 text-xs">{{ form.check_out.errors }}</div></div>
+        <div><label>{{ form.adults.label }}</label>{{ form.adults }}<div class="text-rose-600 text-xs">{{ form.adults.errors }}</div></div>
+        <div><label>{{ form.children.label }}</label>{{ form.children }}<div class="text-rose-600 text-xs">{{ form.children.errors }}</div></div>
+      </div>
+      {{ form.non_field_errors }}
+
+      <div class="border-t pt-5">
+        <h2 class="font-bold text-lg">Chọn hình thức nộp cọc</h2>
+        <div class="mt-3 space-y-2">{% for value, label in form.payment_method.field.choices %}<label class="flex items-center gap-2 text-sm"><input type="radio" name="payment_method" value="{{ value }}" {% if form.payment_method.value == value %}checked{% endif %} class="accent-brand-600" /> {{ label }}</label>{% endfor %}</div>
+        <div class="text-rose-600 text-xs">{{ form.payment_method.errors }}</div>
+      </div>
+      <label class="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm cursor-pointer">
+        <input type="checkbox" name="confirm" id="confirmDeposit" class="mt-1 accent-brand-600" {% if form.confirm.value %}checked{% endif %} required />
+        <span>{{ form.confirm.label }}<br /><small class="text-slate-500">Mã nội dung chuyển khoản: <b>{{ deposit.reference }}</b></small></span>
+      </label>
+      <div class="text-rose-600 text-xs">{{ form.confirm.errors }}</div>
+      <button class="btn-primary w-full !py-3">Xác nhận đã nộp cọc → điền thông tin khách</button>
+      <a href="{% url 'rooms:detail' pk=room.pk %}" class="block text-center text-sm text-slate-500 hover:text-brand-700">← Quay lại phòng {{ room.room_number }}</a>
+    </form>
+
+    <aside class="bg-slate-900 text-white rounded-2xl p-6 h-fit">
+      <h3 class="font-bold mb-4">Tóm tắt tiền cọc</h3>
+      <div class="flex justify-between text-sm mb-2"><span>Số đêm</span><span>{{ deposit.nights }}</span></div>
+      <div class="flex justify-between text-sm mb-2"><span>Giá/đêm</span><span>{{ deposit.price|money }}đ</span></div>
+      <div class="flex justify-between text-sm mb-2"><span>Tiền phòng</span><span>{{ deposit.room_total|money }}đ</span></div>
+      <div class="flex justify-between text-xl font-bold text-amber-300 border-t border-white/10 pt-3 mt-3"><span>Cọc 30%</span><span>{{ deposit.amount|money }}đ</span></div>
+
+      <div id="transferBox" class="mt-5">
+        <p class="text-sm font-semibold mb-2">Quét mã QR để chuyển cọc</p>
+        <div class="bg-white rounded-xl p-3 text-center">
+          <img src="{% url 'bookings:deposit_qr' %}" alt="QR nộp cọc {{ deposit.reference }}" class="w-full max-w-[200px] mx-auto rounded-lg" />
+          <p class="text-slate-700 text-xs mt-2">Mã nội dung: <b>{{ deposit.reference }}</b></p>
+        </div>
+        <div class="text-sm text-slate-300 space-y-1 mt-3">
+          <p>Ngân hàng: <b class="text-white">{{ hotel_bank }}</b></p>
+          <p>Số tài khoản: <b class="text-white">{{ hotel_account }}</b></p>
+          <p>Chủ tài khoản: <b class="text-white">{{ hotel_account_name }}</b></p>
+          <p>Số tiền: <b class="text-amber-300">{{ deposit.amount|money }}đ</b></p>
+        </div>
+      </div>
+      <p id="cashNote" class="hidden text-sm text-slate-300 mt-5">Bạn chọn nộp cọc tiền mặt tại quầy. Lễ tân sẽ đối chiếu khi nhận phòng.</p>
+    </aside>
+  </div>
+</div>
+<script>
+  (function () {
+    const transferBox = document.getElementById('transferBox');
+    const cashNote = document.getElementById('cashNote');
+    function toggle() {
+      const chosen = document.querySelector('input[name="payment_method"]:checked');
+      const isTransfer = chosen && chosen.value === 'TRANSFER';
+      transferBox.classList.toggle('hidden', !isTransfer);
+      cashNote.classList.toggle('hidden', isTransfer);
+    }
+    document.querySelectorAll('input[name="payment_method"]').forEach(el => el.addEventListener('change', toggle));
+    toggle();
+  })();
+</script>
+{% endblock %}

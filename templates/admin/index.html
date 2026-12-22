@@ -1,0 +1,69 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block coltype %}colMS{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <div style="margin-bottom: 20px; padding: 18px 20px; background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; color: #134e4a;">
+    <h2 style="margin: 0 0 8px 0; font-size: 20px; color: #0f766e;">Bảng điều khiển quản lý khách sạn</h2>
+    <p style="margin: 0 0 12px 0; line-height: 1.6;">
+      Khu vực dành cho <b>Quản lý/Admin</b>. Chọn mục bên dưới để quản lý dữ liệu.
+    </p>
+    <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top: 10px;">
+      <a href="/reports/" style="background:#0f766e;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;">Báo cáo doanh thu</a>
+      <a href="/bookings/reception/" style="background:#0ea5e9;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;">Quầy lễ tân</a>
+      <a href="/rooms/housekeeping/" style="background:#f59e0b;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;">Buồng phòng</a>
+      <a href="/" style="background:#475569;color:#fff;padding:10px 14px;border-radius:8px;text-decoration:none;font-weight:600;">Về trang web</a>
+    </div>
+  </div>
+
+  <div style="margin-bottom: 20px; padding: 16px 20px; background: #fff; border: 1px solid #e5e7eb; border-radius: 12px;">
+    <h3 style="margin-top:0; color:#111827;">Hướng dẫn nhanh</h3>
+    <ul style="margin:0; padding-left: 18px; line-height: 1.8; color:#374151;">
+      <li><b>Phòng / Hạng phòng / Loại phòng / Tiện nghi</b>: cấu hình phòng, giá và thông tin hiển thị.</li>
+      <li><b>Đặt phòng</b>: xem và xử lý các phiếu đặt phòng.</li>
+      <li><b>Hóa đơn</b>: xem hóa đơn đã lập (nên hạn chế sửa/xóa).</li>
+      <li><b>Dịch vụ</b>: cập nhật tên, nhóm, giá dịch vụ.</li>
+      <li><b>Khách hàng / Nhân viên</b>: quản lý hồ sơ người dùng nghiệp vụ.</li>
+      <li><b>Nhật ký thao tác</b>: theo dõi lịch sử thay đổi.</li>
+    </ul>
+  </div>
+
+  {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+</div>
+{% endblock %}
+
+{% block sidebar %}
+<div id="content-related">
+  <div class="module" id="recent-actions-module">
+    <h2>{% translate 'Recent actions' %}</h2>
+    <h3>{% translate 'My actions' %}</h3>
+    {% load log %}
+    {% get_admin_log 10 as admin_log for_user user %}
+    {% if not admin_log %}
+      <p>{% translate 'None available' %}</p>
+    {% else %}
+      <ul class="actionlist">
+      {% for entry in admin_log %}
+        <li class="{% if entry.is_addition %}addlink{% endif %}{% if entry.is_change %}changelink{% endif %}{% if entry.is_deletion %}deletelink{% endif %}">
+          {% if entry.is_deletion or not entry.get_admin_url %}
+            {{ entry.object_repr }}
+          {% else %}
+            <a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>
+          {% endif %}
+          <br>
+          {% if entry.content_type %}
+            <span class="mini quiet">{% filter capfirst %}{{ entry.content_type.name }}{% endfilter %}</span>
+          {% else %}
+            <span class="mini quiet">{% translate 'Unknown content' %}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

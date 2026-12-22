@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Buồng phòng – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Nghiệp vụ buồng phòng</p>
+      <h1 class="section-title">Buồng phòng</h1>
+      <p class="text-slate-500 mt-2">Xem trạng thái phòng và cập nhật nhanh khi dọn xong hoặc cần bảo trì.</p>
+    </div>
+    <a href="{% url 'rooms:list' %}" class="btn-secondary">Xem danh sách phòng</a>
+  </div>
+
+  {% if denied %}
+    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-6">
+      <div class="font-semibold mb-1">Không có quyền truy cập</div>
+      <p class="text-sm">Bạn cần đăng nhập bằng tài khoản <b>Buồng phòng</b> (buongphong) hoặc <b>Quản lý/Admin</b>.</p>
+    </div>
+  {% else %}
+
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+    <a href="?status=TODO" class="stat-card hover:shadow-lg transition {% if status_filter == 'TODO' %}ring-2 ring-brand-500{% endif %}">
+      <div class="icon">📋</div><div><b class="block text-xl">{{ cleaning_count|add:maintenance_count }}</b><small>Cần xử lý</small></div>
+    </a>
+    <a href="?status=CLEANING" class="stat-card hover:shadow-lg transition {% if status_filter == 'CLEANING' %}ring-2 ring-amber-400{% endif %}">
+      <div class="icon">🧹</div><div><b class="block text-xl text-amber-700">{{ counts.cleaning }}</b><small>Chờ dọn</small></div>
+    </a>
+    <a href="?status=MAINTENANCE" class="stat-card hover:shadow-lg transition {% if status_filter == 'MAINTENANCE' %}ring-2 ring-rose-400{% endif %}">
+      <div class="icon">🛠️</div><div><b class="block text-xl text-rose-700">{{ counts.maintenance }}</b><small>Bảo trì</small></div>
+    </a>
+    <a href="?status=AVAILABLE" class="stat-card hover:shadow-lg transition {% if status_filter == 'AVAILABLE' %}ring-2 ring-emerald-400{% endif %}">
+      <div class="icon">✅</div><div><b class="block text-xl text-emerald-700">{{ counts.available }}</b><small>Phòng trống</small></div>
+    </a>
+    <a href="?status=OCCUPIED" class="stat-card hover:shadow-lg transition {% if status_filter == 'OCCUPIED' %}ring-2 ring-sky-400{% endif %}">
+      <div class="icon">🛏️</div><div><b class="block text-xl text-sky-700">{{ counts.occupied }}</b><small>Đang có khách</small></div>
+    </a>
+  </div>
+
+  <div class="panel mb-6">
+    <div class="panel-body">
+      <div class="flex flex-wrap gap-2 text-sm">
+        <span class="text-slate-500 font-medium mr-2 self-center">Lọc:</span>
+        <a href="?status=TODO" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'TODO' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Cần xử lý</a>
+        <a href="?status=CLEANING" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'CLEANING' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Chờ dọn</a>
+        <a href="?status=MAINTENANCE" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'MAINTENANCE' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Bảo trì</a>
+        <a href="?status=AVAILABLE" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'AVAILABLE' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Trống</a>
+        <a href="?status=BOOKED" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'BOOKED' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Đã đặt</a>
+        <a href="?status=OCCUPIED" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'OCCUPIED' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Đang có khách</a>
+        <a href="?status=ALL" class="px-3 py-1.5 rounded-lg border {% if status_filter == 'ALL' %}bg-brand-50 text-brand-700 border-brand-200 font-semibold{% else %}bg-white text-slate-600{% endif %}">Tất cả</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2 class="font-bold text-lg">Danh sách phòng</h2>
+      <span class="text-sm text-slate-500">{{ rooms|length }} phòng</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Phòng</th>
+            <th>Hạng / Loại</th>
+            <th>Tầng</th>
+            <th>Trạng thái</th>
+            <th class="text-right">Cập nhật nhanh</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for room in rooms %}
+          <tr>
+            <td>
+              <div class="font-semibold text-slate-900">Phòng {{ room.room_number }}</div>
+              <div class="text-xs text-slate-400">Sức chứa {{ room.capacity }} người</div>
+            </td>
+            <td>
+              <div>{{ room.category.name }}</div>
+              <div class="text-xs text-slate-400">{{ room.room_type.name }}</div>
+            </td>
+            <td>Tầng {{ room.floor }}</td>
+            <td>
+              <span class="badge {% if room.status == 'CLEANING' %}bg-amber-100 text-amber-700{% elif room.status == 'MAINTENANCE' %}bg-rose-100 text-rose-700{% elif room.status == 'AVAILABLE' %}bg-emerald-100 text-emerald-700{% elif room.status == 'OCCUPIED' %}bg-sky-100 text-sky-700{% else %}bg-slate-100 text-slate-700{% endif %}">
+                {{ room.get_status_display }}
+              </span>
+            </td>
+            <td class="text-right">
+              <form method="post" action="{% url 'rooms:housekeeping_update' room.pk %}" class="inline-flex gap-2 flex-wrap justify-end">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+                {% if room.status != 'AVAILABLE' %}
+                <button name="status" value="AVAILABLE" class="btn-primary !py-1.5 !px-3 !text-xs">Đã dọn / Sẵn sàng</button>
+                {% endif %}
+                {% if room.status != 'CLEANING' %}
+                <button name="status" value="CLEANING" class="btn-secondary !py-1.5 !px-3 !text-xs">Chờ dọn</button>
+                {% endif %}
+                {% if room.status != 'MAINTENANCE' %}
+                <button name="status" value="MAINTENANCE" class="btn-secondary !py-1.5 !px-3 !text-xs">Bảo trì</button>
+                {% endif %}
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr>
+            <td colspan="5" class="p-10 text-center">
+              <div class="text-3xl mb-2">✨</div>
+              <p class="font-medium text-slate-700">Không có phòng nào trong mục này.</p>
+              <p class="text-sm text-slate-400 mt-1">Thử chọn bộ lọc khác.</p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="mt-6 grid md:grid-cols-3 gap-4 text-sm">
+    <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-amber-900"><b>Chờ dọn</b><p class="mt-1 text-amber-800/80">Khách đã trả phòng, cần dọn để bán lại. Dọn xong bấm <b>Đã dọn / Sẵn sàng</b>.</p></div>
+    <div class="bg-rose-50 border border-rose-100 rounded-2xl p-4 text-rose-900"><b>Bảo trì</b><p class="mt-1 text-rose-800/80">Phòng đang hỏng/cần sửa. Khi sửa xong bấm <b>Đã dọn / Sẵn sàng</b>.</p></div>
+    <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-emerald-900"><b>Sẵn sàng</b><p class="mt-1 text-emerald-800/80">Phòng có thể bán cho khách. Lễ tân sẽ thấy phòng này khi tạo/nhận đặt phòng.</p></div>
+  </div>
+
+  {% endif %}
+</div>
+{% endblock %}

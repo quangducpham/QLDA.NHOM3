@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Hồ sơ cá nhân – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <div class="mb-6">
+    <p class="section-kicker">Tài khoản</p>
+    <h1 class="section-title">Hồ sơ cá nhân</h1>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="panel lg:col-span-2">
+      <div class="panel-header"><h2 class="font-bold text-lg">Thông tin</h2></div>
+      <div class="panel-body">
+        <div class="flex items-center gap-4 mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-brand-100 text-brand-700 grid place-items-center text-2xl font-bold">{{ user.first_name|default:user.username|slice:":1"|upper }}</div>
+          <div>
+            <div class="font-bold text-lg text-slate-900">{{ user.first_name|default:user.username }}</div>
+            <div class="text-sm text-slate-500">@{{ user.username }}</div>
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-4 text-sm">
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100"><div class="text-slate-500 mb-1">Tài khoản</div><div class="font-semibold">{{ user.username }}</div></div>
+          {% if customer %}
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100"><div class="text-slate-500 mb-1">Họ tên</div><div class="font-semibold">{{ customer.full_name }}</div></div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100"><div class="text-slate-500 mb-1">Số điện thoại</div><div class="font-semibold">{{ customer.phone|default:"—" }}</div></div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100"><div class="text-slate-500 mb-1">Email</div><div class="font-semibold">{{ customer.email|default:"—" }}</div></div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100"><div class="text-slate-500 mb-1">CCCD/Hộ chiếu</div><div class="font-semibold">{{ customer.id_number|default:"—" }}</div></div>
+          <div class="bg-slate-50 rounded-xl p-4 border border-slate-100"><div class="text-slate-500 mb-1">Quốc tịch</div><div class="font-semibold">{{ customer.nationality|default:"—" }}</div></div>
+          {% else %}
+          <div class="sm:col-span-2 text-slate-500">Tài khoản này chưa gắn hồ sơ khách hàng.</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="space-y-4">
+      <div class="panel">
+        <div class="panel-header"><h2 class="font-bold">Thao tác nhanh</h2></div>
+        <div class="panel-body space-y-3">
+          <a href="{% url 'bookings:my_bookings' %}" class="btn-primary w-full">Đặt phòng của tôi</a>
+          <a href="{% url 'rooms:list' %}" class="btn-secondary w-full">Tìm phòng</a>
+          <a href="{% url 'accounts:change_password' %}" class="btn-secondary w-full">Đổi mật khẩu</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

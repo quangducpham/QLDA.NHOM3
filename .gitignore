@@ -1,0 +1,17 @@
+﻿.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.log
+.env
+.env.*
+!.env.example
+db.sqlite3
+media/
+staticfiles/
+.DS_Store
+Thumbs.db
+*.tmp
+
+_tmp*.txt

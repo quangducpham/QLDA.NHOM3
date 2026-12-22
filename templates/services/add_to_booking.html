@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Ghi dịch vụ – Phiếu #{{ booking.pk }}{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Lễ tân / Dịch vụ</p>
+      <h1 class="section-title" style="font-size:2rem">Ghi dịch vụ</h1>
+      <p class="text-slate-500 mt-2">Phiếu #{{ booking.pk }} · {{ booking.customer.full_name }} · Phòng {% for l in booking.lines.all %}{{ l.room.room_number }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    </div>
+    <a href="{% url 'bookings:detail' booking.pk %}" class="btn-secondary">← Quay lại phiếu</a>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Thêm dịch vụ</h2></div>
+      <div class="panel-body">
+        <form method="post" class="space-y-4">{% csrf_token %}
+          <div>
+            <label>Dịch vụ</label>
+            <select name="service_id" class="form-input" required>
+              <option value="">-- Chọn dịch vụ --</option>
+              {% for s in services %}
+              <option value="{{ s.pk }}">{{ s.name }} ({{ s.price|money }}đ)</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div>
+            <label>Số lượng</label>
+            <input type="number" name="quantity" min="1" value="1" class="form-input" />
+          </div>
+          <button class="btn-primary w-full !py-3">Thêm vào phiếu</button>
+        </form>
+        <p class="text-xs text-slate-400 mt-4">Chỉ ghi dịch vụ cho phiếu đang lưu trú (đã nhận phòng).</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Dịch vụ đã ghi</h2></div>
+      <div class="panel-body">
+        {% for line in booking.service_lines.all %}
+        <div class="flex justify-between items-center py-3 border-b border-slate-100 last:border-0">
+          <div>
+            <div class="font-medium text-slate-900">{{ line.service.name }}</div>
+            <div class="text-xs text-slate-500">SL {{ line.quantity }} × {{ line.unit_price|money }}đ</div>
+          </div>
+          <div class="font-semibold text-brand-700">{{ line.amount|money }}đ</div>
+        </div>
+        {% empty %}
+        <p class="text-slate-400 text-sm">Chưa có dịch vụ nào.</p>
+        {% endfor %}
+        <div class="border-t mt-4 pt-4 flex justify-between items-end">
+          <span class="text-slate-500">Tổng dịch vụ</span>
+          <b class="text-xl text-brand-700">{{ booking.service_total|money }}đ</b>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

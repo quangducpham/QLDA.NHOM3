@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Phòng {{ room.room_number }} – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10">
+  <div class="mb-6 text-sm text-slate-500">
+    <a class="hover:text-brand-700" href="{% url 'rooms:list' %}">Phòng</a>
+    <span class="mx-2">/</span>
+    <span class="text-slate-700">Phòng {{ room.room_number }}</span>
+  </div>
+
+  <div class="grid lg:grid-cols-5 gap-8">
+    <div class="lg:col-span-3">
+      <div class="relative overflow-hidden rounded-3xl shadow-xl bg-slate-100">
+        <img id="mainRoomImage" src="{{ room_images.0|default:'/static/images/room-deluxe.jpg' }}" alt="Phòng {{ room.room_number }}" class="w-full h-[480px] object-cover cursor-zoom-in" />
+        <button type="button" id="prevImg" class="gallery-arrow left-3" aria-label="Ảnh trước">‹</button>
+        <button type="button" id="nextImg" class="gallery-arrow right-3" aria-label="Ảnh sau">›</button>
+        <div class="absolute top-4 left-4 flex gap-2">
+          <span class="badge bg-white/95 text-slate-800 shadow">{{ room.category.name }}</span>
+          <span class="badge {% if room.status == 'AVAILABLE' %}bg-emerald-700 text-white{% else %}bg-amber-700 text-white{% endif %} shadow">{{ room.get_status_display }}</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-3 mt-4">
+        {% for img in room_images %}
+        <button type="button" class="thumb group relative rounded-2xl overflow-hidden border-2 {% if forloop.first %}border-brand-600{% else %}border-transparent{% endif %}" data-index="{{ forloop.counter0 }}" data-src="{{ img }}">
+          <img src="{{ img }}" alt="Ảnh {{ forloop.counter }}" class="h-24 w-full object-cover group-hover:scale-105 transition duration-300" />
+        </button>
+        {% endfor %}
+      </div>
+      <p class="text-xs text-slate-500 mt-3">Bấm vào ảnh để xem lớn. Dùng phím ← → để chuyển ảnh.</p>
+    </div>
+
+    <div class="lg:col-span-2">
+      <p class="section-kicker">{{ room.category.name }}</p>
+      <h1 class="text-4xl font-bold text-slate-900">Phòng {{ room.room_number }}</h1>
+      <p class="text-slate-500 mt-2">{{ room.room_type.name }} · Tầng {{ room.floor }} · Tối đa {{ room.capacity }} người</p>
+      <div class="flex items-end gap-2 mt-5">
+        <span class="text-4xl font-extrabold text-brand-700">{{ room.price_per_night|money }}</span>
+        <span class="text-slate-500 mb-1">đ / đêm</span>
+      </div>
+
+      <div class="mt-6 grid grid-cols-2 gap-3 text-sm">
+        <div class="feature-box"><span>📐</span>{{ room.area_m2|default:"28" }} m²</div>
+        <div class="feature-box"><span>🛏️</span>{{ room.bed_info|default:"1 giường lớn" }}</div>
+        <div class="feature-box"><span>👥</span>{{ room.capacity }} khách</div>
+        <div class="feature-box"><span>🏙️</span>Tầng {{ room.floor }}</div>
+      </div>
+
+      <div class="mt-7 panel">
+        <div class="panel-header"><h2 class="font-bold">Tiện nghi phòng</h2></div>
+        <div class="panel-body">
+          <div class="flex flex-wrap gap-2">
+            {% for a in room.amenities.all %}
+              <span class="amenity-chip !text-sm !px-3 !py-1.5">{{ a.icon }} {{ a.name }}</span>
+            {% empty %}
+              <span class="text-slate-500 text-sm">Đang cập nhật tiện nghi.</span>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      {% if is_date_taken %}
+      <div class="mt-6 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-center">
+        <p class="font-semibold text-rose-700">Phòng này đã có khách đặt trong khoảng ngày bạn chọn</p>
+        <p class="text-sm text-rose-600 mt-1">Vui lòng chọn ngày khác hoặc chọn phòng khác.</p>
+      </div>
+      {% elif not can_book %}
+      <div class="mt-6 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-center">
+        <p class="font-semibold text-amber-700">Phòng hiện không sẵn sàng để đặt</p>
+        <p class="text-sm text-amber-600 mt-1">Trạng thái: {{ room.get_status_display }}</p>
+      </div>
+      {% else %}
+      <a href="{% url 'bookings:deposit' %}?room={{ room.pk }}&check_in={{ check_in }}&check_out={{ check_out }}" class="btn-primary w-full mt-6 !py-3.5 text-base">Đặt phòng này</a>
+      {% endif %}
+      <p class="text-xs text-slate-500 mt-3 text-center">Hủy miễn phí trước 2 ngày · Xác nhận nhanh</p>
+    </div>
+  </div>
+
+  <div class="mt-12">
+    <p class="section-kicker">Gợi ý khác</p>
+    <h2 class="section-title" style="font-size:2rem">Phòng cùng hạng</h2>
+    <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {% for r in related %}
+      <a href="{% url 'rooms:detail' r.pk %}" class="room-card block">
+        <div class="overflow-hidden h-44"><img src="{{ r.main_image|default:'/static/images/room-deluxe.jpg' }}" class="room-img" alt="Phòng {{ r.room_number }}" /></div>
+        <div class="p-4 flex items-center justify-between gap-3">
+          <div>
+            <b class="text-slate-900">Phòng {{ r.room_number }}</b>
+            <p class="text-xs text-slate-500 mt-0.5">{{ r.room_type.name }}</p>
+          </div>
+          <span class="text-brand-700 font-bold text-sm whitespace-nowrap">{{ r.price_per_night|money }}đ</span>
+        </div>
+      </a>
+      {% empty %}
+      <p class="text-slate-500">Chưa có phòng tương tự.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<div id="lightbox" class="fixed inset-0 bg-slate-950/90 z-[80] hidden items-center justify-center p-4">
+  <button type="button" id="lightboxClose" class="absolute top-5 right-5 text-white/80 hover:text-white text-4xl leading-none">&times;</button>
+  <button type="button" id="lightboxPrev" class="gallery-arrow left-4 md:left-8 !w-12 !h-12">‹</button>
+  <img id="lightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Xem ảnh phòng" class="max-h-[88vh] max-w-[92vw] rounded-2xl shadow-2xl object-contain" />
+  <button type="button" id="lightboxNext" class="gallery-arrow right-4 md:right-8 !w-12 !h-12">›</button>
+</div>
+
+<script>
+  (function () {
+    const images = [{% for img in room_images %}"{{ img }}"{% if not forloop.last %}, {% endif %}{% endfor %}];
+    if (!images.length) return;
+    let index = 0;
+    const main = document.getElementById('mainRoomImage');
+    const thumbs = Array.from(document.querySelectorAll('.thumb'));
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightboxImg');
+
+    function show(i) {
+      index = (i + images.length) % images.length;
+      main.src = images[index];
+      lightboxImg.src = images[index];
+      thumbs.forEach((t, n) => {
+        t.classList.toggle('border-brand-600', n === index);
+        t.classList.toggle('border-transparent', n !== index);
+      });
+    }
+    function openLightbox() { lightbox.classList.remove('hidden'); lightbox.classList.add('flex'); lightboxImg.src = images[index]; }
+    function closeLightbox() { lightbox.classList.add('hidden'); lightbox.classList.remove('flex'); }
+
+    thumbs.forEach(t => t.addEventListener('click', () => show(Number(t.dataset.index))));
+    document.getElementById('prevImg').addEventListener('click', () => show(index - 1));
+    document.getElementById('nextImg').addEventListener('click', () => show(index + 1));
+    main.addEventListener('click', openLightbox);
+    document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+    document.getElementById('lightboxPrev').addEventListener('click', () => show(index - 1));
+    document.getElementById('lightboxNext').addEventListener('click', () => show(index + 1));
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) closeLightbox(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(index - 1);
+      if (e.key === 'ArrowRight') show(index + 1);
+      if (e.key === 'Escape') closeLightbox();
+    });
+  })();
+</script>
+{% endblock %}

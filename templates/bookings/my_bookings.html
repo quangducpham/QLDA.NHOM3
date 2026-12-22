@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Đặt phòng của tôi – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Khách hàng</p>
+      <h1 class="section-title">Đặt phòng của tôi</h1>
+      <p class="text-slate-500 mt-2">Theo dõi và quản lý các phiếu đặt phòng của bạn.</p>
+    </div>
+    <a href="{% url 'rooms:list' %}" class="btn-primary">+ Đặt phòng mới</a>
+  </div>
+
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+    <div class="stat-card"><div class="icon">📋</div><div><b class="block text-xl">{{ bookings|length }}</b><small>Tổng phiếu</small></div></div>
+    <div class="stat-card"><div class="icon">⏳</div><div><b class="block text-xl text-amber-600">{{ pending_count }}</b><small>Chờ xác nhận</small></div></div>
+    <div class="stat-card"><div class="icon">✅</div><div><b class="block text-xl text-emerald-600">{{ active_count }}</b><small>Đang hoạt động</small></div></div>
+    <div class="stat-card"><div class="icon">🏁</div><div><b class="block text-xl text-slate-700">{{ done_count }}</b><small>Đã hoàn tất</small></div></div>
+  </div>
+
+  <div class="space-y-4">
+    {% for b in bookings %}
+    <div class="panel p-5 flex flex-wrap gap-5 items-center justify-between">
+      <div class="min-w-0">
+        <div class="flex items-center gap-3 flex-wrap">
+          <b class="text-lg text-slate-900">Phiếu #{{ b.pk }}</b>
+          <span class="badge {% if b.status == 'CANCELLED' %}bg-rose-100 text-rose-700{% elif b.status == 'PENDING' %}bg-amber-100 text-amber-700{% elif b.status == 'CONFIRMED' %}bg-sky-100 text-sky-700{% elif b.status == 'CHECKED_IN' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ b.get_status_display }}</span>
+        </div>
+        <p class="text-sm text-slate-600 mt-1">
+          {% with line=b.lines.first %}{% if line %}Phòng {{ line.room.room_number }} · {{ line.room.category.name }}{% endif %}{% endwith %}
+          · {{ b.check_in|date:"d/m/Y" }} → {{ b.check_out|date:"d/m/Y" }} · {{ b.nights }} đêm
+        </p>
+        <p class="text-sm text-slate-500 mt-1">Cọc: <span class="font-semibold text-slate-700">{{ b.deposit|money }}đ</span></p>
+      </div>
+      <div class="flex gap-2 flex-wrap">
+        <a href="{% url 'bookings:detail' b.pk %}" class="btn-secondary !py-2">Chi tiết</a>
+        {% if b.status == 'PENDING' or b.status == 'CONFIRMED' %}
+        <a href="{% url 'bookings:cancel' b.pk %}" class="bg-rose-50 text-rose-700 border border-rose-100 rounded-xl px-4 py-2 font-semibold hover:bg-rose-100">Hủy phiếu</a>
+        {% endif %}
+      </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+      <div class="text-4xl mb-3">📭</div>
+      <p class="font-semibold text-slate-700">Bạn chưa có phiếu đặt phòng nào.</p>
+      <a href="{% url 'rooms:list' %}" class="btn-primary mt-4">Đặt phòng ngay</a>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

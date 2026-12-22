@@ -1,0 +1,190 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Báo cáo quản lý – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-10">
+  {% if denied %}
+    <div class="bg-amber-50 border border-amber-200 text-amber-800 rounded-2xl p-5">Chức năng này dành cho Quản lý.</div>
+  {% else %}
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Quản lý</p>
+      <h1 class="section-title">Báo cáo doanh thu</h1>
+      <p class="text-slate-500 mt-2">Theo dõi chi tiết doanh thu phòng, dịch vụ, thuế và công suất vận hành.</p>
+    </div>
+    <a href="/admin/" class="btn-secondary">Mở trang Admin</a>
+  </div>
+
+  <div class="grid sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="stat-card"><div class="icon">💰</div><div><small>Doanh thu tháng này</small><b class="block text-2xl text-brand-700 mt-1">{{ month_revenue|money }}đ</b><p class="text-xs text-slate-400 mt-1">{{ month_count }} hóa đơn</p></div></div>
+    <div class="stat-card"><div class="icon">🏨</div><div><small>Tiền phòng (tháng này)</small><b class="block text-2xl mt-1">{{ month_room|money }}đ</b></div></div>
+    <div class="stat-card"><div class="icon">🧾</div><div><small>Dịch vụ + VAT (tháng này)</small><b class="block text-2xl mt-1">{{ month_service|money }}đ</b><p class="text-xs text-slate-400 mt-1">VAT: {{ month_vat|money }}đ</p></div></div>
+    <div class="stat-card"><div class="icon">📈</div><div><small>Công suất phòng</small><b class="block text-2xl mt-1">{{ occupancy }}%</b><p class="text-xs text-slate-400 mt-1">{{ occupied }}/{{ total_rooms }} phòng đang có khách</p></div></div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6 mt-6">
+    <div class="panel lg:col-span-2">
+      <div class="panel-header"><h2 class="font-bold text-lg">Doanh thu theo tháng</h2><span class="text-xs text-slate-400">VNĐ</span></div>
+      <div class="panel-body"><canvas id="revChart" height="110"></canvas></div>
+    </div>
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Tổng cộng (tất cả)</h2></div>
+      <div class="panel-body space-y-3 text-sm">
+        <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">Tổng doanh thu</span><b class="text-brand-700">{{ total_revenue|money }}đ</b></div>
+        <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">Tiền phòng</span><b>{{ total_room|money }}đ</b></div>
+        <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">Tiền dịch vụ</span><b>{{ total_service|money }}đ</b></div>
+        <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">VAT thu</span><b>{{ total_vat|money }}đ</b></div>
+        <div class="flex justify-between py-2 border-b border-slate-100"><span class="text-slate-500">Số hóa đơn</span><b>{{ invoice_count }}</b></div>
+        <div class="flex justify-between py-2"><span class="text-slate-500">Phiếu chờ xác nhận</span><b class="text-amber-600">{{ pending }}</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6 mt-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Doanh thu phòng theo hạng</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Hạng phòng</th><th>Số phiếu</th><th>Doanh thu phòng</th></tr></thead>
+          <tbody>
+            {% for row in room_by_category %}
+            <tr>
+              <td class="font-medium text-slate-800">{{ row.room__category__name|default:"(Khác)" }}</td>
+              <td>{{ row.bookings }}</td>
+              <td class="font-semibold text-brand-700">{{ row.revenue|money }}đ</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="p-8 text-center text-slate-400">Chưa có dữ liệu.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Doanh thu theo dịch vụ</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Dịch vụ</th><th>Nhóm</th><th>SL</th><th>Doanh thu</th></tr></thead>
+          <tbody>
+            {% for row in service_revenue %}
+            <tr>
+              <td class="font-medium text-slate-800">{{ row.service__name }}</td>
+              <td class="text-slate-500">{{ row.service__group_name|default:"-" }}</td>
+              <td>{{ row.quantity }}</td>
+              <td class="font-semibold text-brand-700">{{ row.revenue|money }}đ</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="p-8 text-center text-slate-400">Chưa có doanh thu dịch vụ.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-2 gap-6 mt-6">
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Doanh thu theo phương thức</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Phương thức</th><th>Số hóa đơn</th><th>Doanh thu</th></tr></thead>
+          <tbody>
+            {% for row in by_method %}
+            <tr>
+              <td class="font-medium text-slate-800">{{ row.label }}</td>
+              <td>{{ row.count }}</td>
+              <td class="font-semibold text-brand-700">{{ row.total|money }}đ</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="p-8 text-center text-slate-400">Chưa có dữ liệu.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-header"><h2 class="font-bold text-lg">Chi tiết theo tháng</h2></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Tháng</th><th>Số hóa đơn</th><th>Doanh thu</th></tr></thead>
+          <tbody>
+            {% for row in month_rows %}
+            <tr>
+              <td class="font-medium text-slate-800">{{ row.month }}</td>
+              <td>{{ row.count }}</td>
+              <td class="font-semibold text-brand-700">{{ row.total|money }}đ</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3" class="p-8 text-center text-slate-400">Chưa có dữ liệu.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel mt-6">
+    <div class="panel-header"><h2 class="font-bold text-lg">Hóa đơn gần đây</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Mã HĐ</th><th>Phiếu</th><th>Khách</th><th>Phòng</th><th>Dịch vụ</th><th>VAT</th><th>Tổng</th><th>Phương thức</th><th>Thời gian</th></tr></thead>
+        <tbody>
+          {% for inv in recent_invoices %}
+          <tr>
+            <td class="font-medium">#{{ inv.pk }}</td>
+            <td>#{{ inv.booking_id }}</td>
+            <td>{{ inv.booking.customer.full_name }}</td>
+            <td>{{ inv.room_total|money }}đ</td>
+            <td>{{ inv.service_total|money }}đ</td>
+            <td>{{ inv.vat_amount|money }}đ</td>
+            <td class="font-semibold text-brand-700">{{ inv.total|money }}đ</td>
+            <td>{{ inv.get_payment_method_display }}</td>
+            <td class="text-slate-500">{{ inv.paid_at|date:"d/m/Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="9" class="p-8 text-center text-slate-400">Chưa có hóa đơn.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel mt-6">
+    <div class="panel-header"><h2 class="font-bold text-lg">Nhật ký thao tác gần đây</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>Thời gian</th><th>Bảng</th><th>Hành động</th><th>Người thực hiện</th><th>Giá trị mới</th></tr></thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td class="text-slate-500">{{ log.changed_at|date:"d/m/Y H:i" }}</td>
+            <td>{{ log.table_name }}</td>
+            <td><span class="badge bg-slate-100 text-slate-700">{{ log.action }}</span></td>
+            <td>{{ log.db_user|default:"-" }}</td>
+            <td class="text-xs text-slate-500 max-w-md truncate">{{ log.new_data|default:"-" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5" class="p-8 text-center text-slate-400">Chưa có nhật ký.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endif %}
+</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ chart_labels|safe }};
+  const values = {{ chart_values|safe }};
+  const ctx = document.getElementById('revChart');
+  if (ctx) {
+    new Chart(ctx, {
+      type: 'bar',
+      data: { labels, datasets: [{ label: 'Doanh thu', data: values, backgroundColor: 'rgba(15,118,110,.75)', hoverBackgroundColor: 'rgba(15,118,110,.95)', borderRadius: 10, borderSkipped: false }] },
+      options: { plugins: { legend: { display: false } }, scales: { y: { ticks: { callback: v => v.toLocaleString('vi-VN') } }, x: { grid: { display: false } } } }
+    });
+  }
+</script>
+{% endblock %}

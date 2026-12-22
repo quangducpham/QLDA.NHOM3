@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% load static %}
+{% load money %}
+{% block title %}Danh sách phòng – {{ hotel_name }}{% endblock %}
+{% block content %}
+
+<section class="hero-photo relative overflow-hidden">
+  <div class="absolute inset-0 hero-overlay"></div>
+  <div class="relative max-w-7xl mx-auto px-4 pt-20 pb-24 md:pt-28 md:pb-32 text-white">
+    <span class="hero-badge">✨ Chào mừng đến với {{ hotel_name }}</span>
+    <h1 class="text-4xl md:text-6xl leading-[1.08] mt-5 max-w-3xl">Nghỉ dưỡng tinh tế,<br/><span class="text-brand-200">đặt phòng trong vài phút</span></h1>
+    <p class="mt-5 text-slate-100/90 text-lg max-w-xl leading-relaxed">Không gian boutique ấm cúng, giá minh bạch, dịch vụ chu đáo cho kỳ nghỉ của bạn tại Hà Nội.</p>
+
+    <form method="get" class="mt-9 bg-white/96 backdrop-blur p-4 md:p-5 rounded-3xl shadow-2xl grid grid-cols-2 md:grid-cols-5 gap-3 md:gap-4 text-slate-800 max-w-5xl border border-white/60">
+      <div><label>Nhận phòng</label><input type="date" name="check_in" value="{{ check_in }}" class="form-input" /></div>
+      <div><label>Trả phòng</label><input type="date" name="check_out" value="{{ check_out }}" class="form-input" /></div>
+      <div><label>Hạng phòng</label><select name="category" class="form-input"><option value="">Tất cả hạng</option>{% for c in categories %}<option value="{{ c.id }}" {% if category_id == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+      <div><label>Giá tối đa</label><input type="number" name="max_price" value="{{ max_price }}" placeholder="VD: 2000000" class="form-input" /></div>
+      <div class="flex items-end"><button class="btn-primary w-full h-[48px] text-base">Tìm phòng</button></div>
+    </form>
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 -mt-10 relative z-10">
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="stat-card"><div class="icon">🛏️</div><div><b class="block text-xl">{{ rooms|length }}</b><small>Phòng phù hợp</small></div></div>
+    <div class="stat-card"><div class="icon">⭐</div><div><b class="block text-xl">4.9/5</b><small>Đánh giá khách hàng</small></div></div>
+    <div class="stat-card"><div class="icon">⚡</div><div><b class="block text-xl">Nhanh gọn</b><small>Đặt phòng trực tuyến</small></div></div>
+    <div class="stat-card"><div class="icon">🕐</div><div><b class="block text-xl">24/7</b><small>Hỗ trợ lễ tân</small></div></div>
+  </div>
+</section>
+
+{% if user.is_authenticated %}
+<section class="max-w-7xl mx-auto px-4 pt-14">
+  <div class="flex items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Không gian làm việc</p>
+      <h2 class="section-title" style="font-size:2rem">Xin chào, {{ user.first_name|default:user.username }}</h2>
+      <p class="text-slate-500 mt-2">Chọn nhanh chức năng phù hợp với vai trò của bạn.</p>
+    </div>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <a href="{% url 'rooms:list' %}" class="role-card">
+      <div class="icon bg-teal-100 text-teal-700">🔎</div>
+      <h3 class="font-bold text-slate-900">Tìm & đặt phòng</h3>
+      <p class="text-sm text-slate-500 mt-1">Xem phòng trống, giá và đặt phòng nhanh.</p>
+    </a>
+    <a href="{% url 'bookings:my_bookings' %}" class="role-card">
+      <div class="icon bg-sky-100 text-sky-700">📋</div>
+      <h3 class="font-bold text-slate-900">Đặt phòng của tôi</h3>
+      <p class="text-sm text-slate-500 mt-1">Theo dõi trạng thái và chi tiết phiếu đặt.</p>
+    </a>
+
+    {% if is_front_desk %}
+    <a href="{% url 'bookings:reception' %}" class="role-card">
+      <div class="icon bg-amber-100 text-amber-700">🛎️</div>
+      <h3 class="font-bold text-slate-900">Quầy lễ tân</h3>
+      <p class="text-sm text-slate-500 mt-1">Xác nhận, nhận phòng, trả phòng, tạo phiếu.</p>
+    </a>
+    <a href="{% url 'bookings:reception_create' %}" class="role-card">
+      <div class="icon bg-emerald-100 text-emerald-700">➕</div>
+      <h3 class="font-bold text-slate-900">Tạo phiếu tại quầy</h3>
+      <p class="text-sm text-slate-500 mt-1">Nhập thông tin khách và đặt phòng trực tiếp.</p>
+    </a>
+    {% endif %}
+
+    {% if is_housekeeping %}
+    <a href="{% url 'rooms:housekeeping' %}" class="role-card">
+      <div class="icon bg-violet-100 text-violet-700">🧹</div>
+      <h3 class="font-bold text-slate-900">Buồng phòng</h3>
+      <p class="text-sm text-slate-500 mt-1">Cập nhật phòng đã dọn xong / bảo trì.</p>
+    </a>
+    {% endif %}
+
+    {% if is_manager %}
+    <a href="{% url 'reports:dashboard' %}" class="role-card">
+      <div class="icon bg-rose-100 text-rose-700">📊</div>
+      <h3 class="font-bold text-slate-900">Báo cáo quản lý</h3>
+      <p class="text-sm text-slate-500 mt-1">Doanh thu, công suất, nhật ký thao tác.</p>
+    </a>
+    <a href="/admin/" class="role-card">
+      <div class="icon bg-slate-200 text-slate-700">⚙️</div>
+      <h3 class="font-bold text-slate-900">Quản trị hệ thống</h3>
+      <p class="text-sm text-slate-500 mt-1">Quản lý phòng, giá, dịch vụ, tài khoản.</p>
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section class="max-w-7xl mx-auto px-4 py-14">
+  <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
+    <div>
+      <p class="section-kicker">Không gian lưu trú</p>
+      <h2 class="section-title">Chọn phòng phù hợp cho bạn</h2>
+      <p class="text-slate-500 mt-2">{{ rooms|length }} phòng phù hợp với bộ lọc hiện tại.</p>
+    </div>
+    <a href="{% url 'rooms:list' %}" class="btn-secondary">Xem tất cả</a>
+  </div>
+
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
+    {% for room in rooms %}
+    <article class="room-card group">
+      <div class="relative overflow-hidden h-60">
+        <a href="{% url 'rooms:detail' room.pk %}">
+          <img src="{{ room.main_image|default:'/static/images/room-deluxe.jpg' }}" alt="Phòng {{ room.room_number }}" class="room-img" />
+        </a>
+        <div class="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 to-transparent"></div>
+        <span class="absolute top-3 left-3 badge bg-white/95 text-slate-800 shadow">Tầng {{ room.floor }}</span>
+        <span class="absolute top-3 right-3 badge {% if room.is_date_taken or room.status != 'AVAILABLE' %}bg-rose-500 text-white{% else %}bg-emerald-500 text-white{% endif %} shadow">{% if room.is_date_taken %}Đã có khách đặt{% else %}{{ room.get_status_display }}{% endif %}</span>
+        <div class="absolute bottom-3 left-3 text-white text-sm font-medium">{{ room.category.name }}</div>
+      </div>
+      <div class="p-5">
+        <div class="flex justify-between items-start gap-3">
+          <div>
+            <h3 class="text-xl font-bold text-slate-900">Phòng {{ room.room_number }}</h3>
+            <p class="text-sm text-slate-500 mt-0.5">{{ room.room_type.name }} · Tối đa {{ room.capacity }} người</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 mt-4 min-h-[28px]">
+          {% for a in room.amenities.all|slice:':4' %}<span class="amenity-chip">{{ a.icon }} {{ a.name }}</span>{% endfor %}
+          {% with total=room.amenities.all|length %}{% if total > 4 %}<span class="amenity-chip">+{{ total|add:"-4" }} tiện nghi</span>{% endif %}{% endwith %}
+        </div>
+        <div class="border-t border-dashed border-slate-200 my-4"></div>
+        <div class="flex items-end justify-between gap-3">
+          <div>
+            <span class="text-brand-700 text-2xl font-extrabold">{{ room.price_per_night|money }}</span>
+            <span class="text-slate-500 text-sm"> đ/đêm</span>
+          </div>
+          {% if room.can_book %}<a href="{% url 'bookings:deposit' %}?room={{ room.pk }}{% if check_in %}&check_in={{ check_in }}{% endif %}{% if check_out %}&check_out={{ check_out }}{% endif %}" class="btn-primary text-sm !py-2.5">Đặt ngay</a>{% else %}<span class="inline-flex items-center rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-400 cursor-not-allowed">Không đặt được</span>{% endif %}
+        </div>
+      </div>
+    </article>
+    {% empty %}
+      <div class="col-span-full empty-state">
+        <div class="text-4xl mb-3">🛏️</div>
+        <p class="font-semibold text-slate-700">Không có phòng phù hợp.</p>
+        <p class="text-sm mt-1">Hãy thử đổi ngày hoặc mức giá.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 pb-6">
+  <div class="rounded-3xl bg-gradient-to-r from-brand-950 via-brand-800 to-brand-600 text-white p-10 md:p-14 flex flex-col md:flex-row items-center justify-between gap-6 shadow-xl">
+    <div>
+      <p class="text-brand-200 text-sm font-semibold tracking-wider uppercase mb-2">Hỗ trợ đặt phòng</p>
+      <h3 class="text-2xl md:text-3xl">Cần lễ tân hỗ trợ trực tiếp?</h3>
+      <p class="text-brand-100 mt-2">Chúng tôi sẵn sàng hỗ trợ bạn 24/7.</p>
+    </div>
+    <a href="tel:{{ hotel_phone }}" class="px-6 py-3 rounded-xl bg-white text-brand-800 font-bold hover:bg-brand-50 transition shadow">📞 {{ hotel_phone }}</a>
+  </div>
+</section>
+{% endblock %}

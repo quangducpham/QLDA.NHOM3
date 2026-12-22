@@ -1,0 +1,102 @@
+/* ===== QDP Boutique Hotel - UI ===== */
+:root {
+  --brand: #0f766e;
+  --brand-dark: #134e4a;
+  --ink: #0f172a;
+  --muted: #64748b;
+  --surface: #ffffff;
+  --bg: #f6f8fb;
+}
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--ink); font-family: 'Be Vietnam Pro', 'Segoe UI', Tahoma, Arial, sans-serif; }
+
+.nav-glass {
+  background: rgba(15, 23, 42, .86);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255,255,255,.08);
+  box-shadow: 0 10px 30px rgba(2,6,23,.18);
+}
+.nav-link { color: #dbe4ea; font-weight: 500; transition: color .2s, transform .2s; position: relative; }
+.nav-link:hover { color: #5eead4; }
+
+.hero-photo { background: url('/static/images/hero-hotel.jpg') center/cover no-repeat; min-height: 560px; }
+.hero-overlay { background: linear-gradient(95deg, rgba(15,23,42,.88) 0%, rgba(15,23,42,.62) 38%, rgba(15,118,110,.45) 100%); }
+.hero-badge { display:inline-flex; align-items:center; gap:.5rem; padding:.45rem 1rem; border-radius:999px; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.22); font-size:.72rem; font-weight:700; letter-spacing:.18em; text-transform:uppercase; backdrop-filter: blur(8px); }
+
+.section-kicker { color:#0f766e; font-weight:700; font-size:.78rem; letter-spacing:.2em; text-transform:uppercase; margin-bottom:.35rem; }
+.section-title { font-size: clamp(1.8rem, 3vw, 2.8rem); line-height:1.2; color:#0f172a; font-weight: 700; }
+
+.stat-card {
+  display:flex; align-items:center; gap:14px;
+  background:#fff; border:1px solid #e8eef5; border-radius:1.25rem;
+  padding:18px 20px; box-shadow:0 10px 30px -18px rgba(15,23,42,.35);
+}
+.stat-card .icon { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-size:1.2rem; background:#f0fdfa; }
+.stat-card small { color:#64748b; display:block; margin-top:2px; }
+
+.room-card { background:#fff; border:1px solid #edf2f7; border-radius:1.5rem; overflow:hidden; box-shadow:0 8px 24px -16px rgba(15,23,42,.25); transition: transform .28s ease, box-shadow .28s ease; }
+.room-card:hover { transform: translateY(-8px); box-shadow:0 28px 55px -24px rgba(15,118,110,.35); }
+.room-card .room-img { width:100%; height:100%; object-fit:cover; transition: transform .7s ease; }
+.room-card:hover .room-img { transform: scale(1.07); }
+
+.amenity-chip { display:inline-flex; align-items:center; gap:.25rem; font-size:.72rem; background:#f1f5f9; color:#475569; border-radius:999px; padding:.3rem .65rem; }
+.feature-box { display:flex; flex-direction:column; align-items:center; gap:.4rem; padding:14px 8px; border:1px solid #e6edf5; border-radius:1rem; font-size:.82rem; text-align:center; background:#fbfdff; }
+.feature-box span { font-size:1.45rem; }
+
+label { display:block; font-weight:600; font-size:.8rem; color:#334155; margin-bottom:.35rem; }
+.form-input, input:not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=hidden]), select, textarea {
+  width:100%; border-radius:.85rem; border:1px solid #d7e1ea; padding:.72rem .9rem;
+  outline:none; font-size:.9rem; background:#fff; transition: box-shadow .2s, border-color .2s;
+}
+input:focus, select:focus, textarea:focus, .form-input:focus { border-color:#0f766e; box-shadow:0 0 0 4px rgba(15,118,110,.12); }
+
+.btn-primary {
+  display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+  background:linear-gradient(135deg,#0f766e,#115e59); color:#fff; border-radius:.85rem;
+  padding:.72rem 1.25rem; font-weight:700; transition: transform .2s, box-shadow .2s, filter .2s;
+  box-shadow:0 10px 20px -10px rgba(15,118,110,.9); border:none; cursor:pointer;
+}
+.btn-primary:hover { filter:brightness(1.06); transform:translateY(-1px); box-shadow:0 16px 26px -12px rgba(15,118,110,.85); }
+.btn-secondary { display:inline-flex; align-items:center; justify-content:center; background:#f1f5f9; color:#334155; border-radius:.85rem; padding:.72rem 1.25rem; font-weight:600; border:1px solid #e2e8f0; }
+.btn-secondary:hover { background:#eaf0f6; }
+.badge { display:inline-flex; align-items:center; border-radius:999px; padding:.3rem .72rem; font-size:.73rem; font-weight:700; }
+
+.panel { background:#fff; border:1px solid #e9eef5; border-radius:1.5rem; box-shadow:0 8px 24px -18px rgba(15,23,42,.25); }
+.panel-header { padding:1.1rem 1.4rem; border-bottom:1px solid #eef2f6; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+.panel-body { padding:1.4rem; }
+
+.table-wrap { overflow-x:auto; }
+.data-table { width:100%; font-size:.9rem; min-width:760px; }
+.data-table th { text-align:left; padding:.9rem 1rem; background:#f8fafc; color:#475569; font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+.data-table td { padding:.95rem 1rem; border-top:1px solid #eef2f6; vertical-align:middle; }
+.data-table tr:hover td { background:#fbfefd; }
+
+.role-card { background:linear-gradient(180deg,#ffffff,#f8fbfb); border:1px solid #e6efee; border-radius:1.25rem; padding:1.25rem; box-shadow:0 10px 24px -18px rgba(15,23,42,.25); transition:transform .2s, box-shadow .2s; }
+.role-card:hover { transform:translateY(-3px); box-shadow:0 18px 30px -18px rgba(15,118,110,.28); }
+.role-card .icon { width:46px; height:46px; border-radius:14px; display:grid; place-items:center; font-size:1.25rem; margin-bottom:.85rem; }
+
+.empty-state { background:#fff; border:1px dashed #cbd5e1; border-radius:1.5rem; padding:3rem 1.5rem; text-align:center; color:#64748b; }
+
+.gallery-arrow {
+  position:absolute; top:45%; transform:translateY(-50%);
+  width:42px; height:42px; border-radius:999px;
+  background:rgba(255,255,255,.92); color:#0f766e;
+  font-size:28px; line-height:1; display:grid; place-items:center;
+  box-shadow:0 8px 20px rgba(0,0,0,.18); transition: transform .2s, background .2s;
+}
+.gallery-arrow:hover { transform:translateY(-50%) scale(1.08); background:#fff; }
+.thumb { transition: opacity .2s, filter .2s; }
+.thumb:hover { filter: brightness(1.04); opacity:.92; }
+#lightbox { backdrop-filter: blur(6px); }
+
+@keyframes floatIn { from { opacity:0; transform: translateY(12px); } to { opacity:1; transform:none; } }
+.room-card, .stat-card, .role-card, .panel { animation: floatIn .45s ease both; }
+
+::-webkit-scrollbar { width:10px; height:10px; }
+::-webkit-scrollbar-thumb { background:#94a3b8; border-radius:999px; border:2px solid #f6f8fb; }
+::-webkit-scrollbar-track { background:#f6f8fb; }
+
+@media (max-width: 768px) {
+  .hero-photo { min-height: 480px; }
+  .data-table { min-width: 680px; }
+}

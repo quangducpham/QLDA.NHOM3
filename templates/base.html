@@ -1,0 +1,128 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ hotel_name }}{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}QDP Boutique Hotel – Đặt phòng trực tuyến, phòng đẹp, giá minh bạch, dịch vụ chu đáo tại Hà Nội.{% endblock %}" />
+  <!-- Font và Tailwind đều được host local, không phụ thuộc CDN -->
+  <script src="{% static 'js/tailwind.3.4.17.js' %}?v=20261219a"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {
+        fontFamily: { sans: ['Be Vietnam Pro','Segoe UI','Tahoma','Arial','sans-serif'] },
+        colors: { brand: {50:'#f0fdfa',100:'#ccfbf1',200:'#99f6e4',500:'#14b8a6',600:'#0d9488',700:'#0f766e',800:'#115e59',900:'#134e4a',950:'#042f2e'} }
+      }}
+    }
+  </script>
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}?v=20261222a" />
+  <link rel="stylesheet" href="{% static 'css/custom.css' %}?v=20261222a" />
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+  <nav class="fixed top-0 inset-x-0 z-50 text-white nav-glass">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-[72px]">
+        <a href="{% url 'rooms:list' %}" class="flex items-center gap-3 group">
+          <span class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-400 to-brand-700 grid place-items-center text-xl shadow-lg shadow-brand-900/30 group-hover:scale-105 transition">🏨</span>
+          <span class="text-lg font-bold tracking-wide leading-tight">{{ hotel_name }}<span class="block text-[10px] font-sans font-semibold tracking-[.25em] text-brand-200 uppercase">Boutique Hotel</span></span>
+        </a>
+
+        <div class="hidden lg:flex items-center gap-6 text-sm font-medium">
+          <a href="{% url 'rooms:list' %}" class="nav-link">Phòng & đặt phòng</a>
+          <a href="{% url 'services:list' %}" class="nav-link">Dịch vụ</a>
+          {% if user.is_authenticated %}
+            <a href="{% url 'bookings:my_bookings' %}" class="nav-link">Đặt phòng của tôi</a>
+            {% if is_front_desk %}<a href="{% url 'bookings:reception' %}" class="nav-link">Quầy lễ tân</a>{% endif %}
+            {% if is_housekeeping %}<a href="{% url 'rooms:housekeeping' %}" class="nav-link">Buồng phòng</a>{% endif %}
+            {% if is_manager %}
+              <a href="{% url 'reports:dashboard' %}" class="nav-link">Báo cáo</a>
+              <a href="/admin/" class="nav-link">Admin</a>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        <div class="hidden md:flex items-center gap-3 text-sm">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:profile' %}" class="px-4 py-2 rounded-xl border border-white/20 hover:bg-white/10 transition">Xin chào, <b>{{ user.first_name|default:user.username }}</b></a>
+            <form action="{% url 'accounts:logout' %}" method="post" class="inline">{% csrf_token %}<button class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 transition shadow">Đăng xuất</button></form>
+          {% else %}
+            <a href="{% url 'accounts:login' %}" class="px-4 py-2 rounded-xl border border-white/20 hover:bg-white/10 transition">Đăng nhập</a>
+            <a href="{% url 'accounts:register' %}" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 transition shadow">Đăng ký</a>
+          {% endif %}
+        </div>
+
+        <button id="menuBtn" class="lg:hidden p-2 rounded-xl border border-white/20" aria-label="Mở menu">☰</button>
+      </div>
+      <div id="mobileMenu" class="hidden lg:hidden pb-4 space-y-1 text-sm border-t border-white/10 pt-3">
+        <a href="{% url 'rooms:list' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Phòng & đặt phòng</a>
+        <a href="{% url 'services:list' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Dịch vụ</a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'bookings:my_bookings' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Đặt phòng của tôi</a>
+          {% if is_front_desk %}<a href="{% url 'bookings:reception' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Quầy lễ tân</a>{% endif %}
+          {% if is_housekeeping %}<a href="{% url 'rooms:housekeeping' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Buồng phòng</a>{% endif %}
+          {% if is_manager %}<a href="{% url 'reports:dashboard' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Báo cáo</a><a href="/admin/" class="block px-3 py-2 rounded-lg hover:bg-white/10">Admin</a>{% endif %}
+          <a href="{% url 'accounts:profile' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Hồ sơ</a>
+          <form action="{% url 'accounts:logout' %}" method="post" class="px-3 pt-1">{% csrf_token %}<button class="w-full text-left px-3 py-2 rounded-lg bg-white/10">Đăng xuất</button></form>
+        {% else %}
+          <a href="{% url 'accounts:login' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Đăng nhập</a>
+          <a href="{% url 'accounts:register' %}" class="block px-3 py-2 rounded-lg hover:bg-white/10">Đăng ký</a>
+        {% endif %}
+      </div>
+    </div>
+  </nav>
+
+  <div class="h-[72px]"></div>
+
+  {% if messages %}
+  <div class="max-w-7xl mx-auto px-4 pt-4 space-y-2">
+    {% for message in messages %}
+      <div class="msg-{{ message.tags }} rounded-xl px-4 py-3 text-sm border shadow-sm">{{ message }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="mt-16 bg-slate-950 text-slate-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid gap-10 md:grid-cols-4">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-3 mb-4">
+          <span class="w-10 h-10 rounded-xl bg-brand-700 grid place-items-center text-xl">🏨</span>
+          <span class="text-xl font-bold text-white">{{ hotel_name }}</span>
+        </div>
+        <p class="text-slate-400 leading-relaxed max-w-md">Trải nghiệm lưu trú tinh tế trong không gian hiện đại, nơi mỗi chi tiết đều được chăm chút để kỳ nghỉ của bạn trở nên đáng nhớ.</p>
+      </div>
+      <div>
+        <h3 class="text-white font-semibold mb-4">Liên hệ</h3>
+        <ul class="space-y-2 text-sm text-slate-400">
+          <li>📍 {{ hotel_address }}</li>
+          <li>📞 {{ hotel_phone }}</li>
+          <li>✉️ {{ hotel_email }}</li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-white font-semibold mb-4">Tiện ích</h3>
+        <ul class="space-y-2 text-sm text-slate-400">
+          <li><a href="{% url 'rooms:list' %}" class="hover:text-brand-300">Tìm phòng</a></li>
+          <li><a href="{% url 'services:list' %}" class="hover:text-brand-300">Dịch vụ</a></li>
+          <li><a href="{% url 'api-docs' %}" class="hover:text-brand-300">API Docs</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-5 text-center text-xs text-slate-400">© 2026 {{ hotel_name }}. Django + SQL Server + Tailwind CSS.</div>
+  </footer>
+
+  <script>
+    const btn = document.getElementById('menuBtn');
+    const menu = document.getElementById('mobileMenu');
+    if (btn) btn.addEventListener('click', () => menu.classList.toggle('hidden'));
+
+    // Tắt gạch đỏ spellcheck của trình duyệt trên các ô nhập liệu tiếng Việt.
+    document.querySelectorAll('input[type="text"], input[type="email"], textarea')
+      .forEach((el) => { el.spellcheck = false; });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

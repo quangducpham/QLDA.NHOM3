@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Phiếu #{{ booking.pk }} – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-5xl mx-auto px-4 py-10">
+  <div class="flex flex-wrap justify-between items-start gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Chi tiết đặt phòng</p>
+      <h1 class="section-title" style="font-size:2rem">Phiếu #{{ booking.pk }}</h1>
+      <p class="text-slate-500 text-sm mt-2">Tạo lúc {{ booking.created_at|date:"d/m/Y H:i" }}</p>
+    </div>
+    <span class="badge {% if booking.status == 'CANCELLED' %}bg-rose-100 text-rose-700{% elif booking.status == 'PENDING' %}bg-amber-100 text-amber-700{% elif booking.status == 'CONFIRMED' %}bg-sky-100 text-sky-700{% elif booking.status == 'CHECKED_IN' %}bg-emerald-100 text-emerald-700{% else %}bg-slate-100 text-slate-700{% endif %} !text-sm !px-4 !py-2">{{ booking.get_status_display }}</span>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <div class="lg:col-span-2 space-y-6">
+      <div class="panel">
+        <div class="panel-header"><h3 class="font-bold">Thông tin chung</h3></div>
+        <div class="panel-body grid sm:grid-cols-2 gap-5 text-sm">
+          <div>
+            <p class="text-slate-500 mb-1">Khách hàng</p>
+            <p class="font-semibold text-slate-900">{{ booking.customer.full_name }}</p>
+            <p class="text-slate-600">{{ booking.customer.phone }}</p>
+            <p class="text-slate-600">{{ booking.customer.id_number }}</p>
+            {% if booking.customer.email %}<p class="text-slate-600">{{ booking.customer.email }}</p>{% endif %}
+          </div>
+          <div>
+            <p class="text-slate-500 mb-1">Lưu trú</p>
+            <p class="font-semibold text-slate-900">{{ booking.check_in|date:"d/m/Y" }} → {{ booking.check_out|date:"d/m/Y" }}</p>
+            <p class="text-slate-600">{{ booking.nights }} đêm · {{ booking.adults }} người lớn · {{ booking.children }} trẻ em</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3 class="font-bold">Phòng đã đặt</h3></div>
+        <div class="panel-body space-y-2">
+          {% for line in booking.lines.all %}
+          <div class="flex justify-between items-center bg-slate-50 rounded-xl px-4 py-3 border border-slate-100">
+            <div>
+              <div class="font-semibold text-slate-900">Phòng {{ line.room.room_number }}</div>
+              <div class="text-xs text-slate-500">{{ line.room.category.name }} · {{ line.room.room_type.name }}</div>
+            </div>
+            <span class="font-semibold text-brand-700">{{ line.price|money }}đ/đêm</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <h3 class="font-bold">Dịch vụ phát sinh</h3>
+          {% if is_front_desk and booking.status == 'CHECKED_IN' %}
+          <a href="{% url 'services:add_to_booking' booking.pk %}" class="text-sm text-brand-700 font-semibold">+ Ghi dịch vụ</a>
+          {% endif %}
+        </div>
+        <div class="panel-body">
+          {% for s in booking.service_lines.all %}
+          <div class="flex justify-between text-sm py-2 border-b border-slate-100 last:border-0">
+            <span>{{ s.service.name }} x{{ s.quantity }}</span>
+            <span class="font-medium">{{ s.amount|money }}đ</span>
+          </div>
+          {% empty %}
+          <p class="text-sm text-slate-400">Chưa có dịch vụ phát sinh.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% if booking.note %}
+      <div class="bg-amber-50 text-amber-800 rounded-2xl p-4 text-sm border border-amber-100"><b>Ghi chú:</b> {{ booking.note }}</div>
+      {% endif %}
+    </div>
+
+    <div class="space-y-6">
+      <div class="panel">
+        <div class="panel-header"><h3 class="font-bold">Tổng quan chi phí</h3></div>
+        <div class="panel-body space-y-3 text-sm">
+          <div class="flex justify-between"><span class="text-slate-500">Tiền phòng</span><b>{{ booking.room_total|money }}đ</b></div>
+          <div class="flex justify-between"><span class="text-slate-500">Dịch vụ</span><b>{{ booking.service_total|money }}đ</b></div>
+          <div class="flex justify-between"><span class="text-slate-500">Đã cọc</span><b class="text-rose-600">-{{ booking.deposit|money }}đ</b></div>
+          <div class="border-t pt-3 flex justify-between items-end"><span class="text-slate-500">Tạm tính</span><b class="text-xl text-brand-700">{{ booking.room_total|add:booking.service_total|money }}đ</b></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header"><h3 class="font-bold">Thao tác</h3></div>
+        <div class="panel-body space-y-2">
+          {% if is_front_desk %}
+            {% if booking.status == 'PENDING' %}<a href="{% url 'bookings:change_status' booking.pk 'confirm' %}" class="btn-primary w-full">Xác nhận</a>{% endif %}
+            {% if booking.status == 'CONFIRMED' %}<a href="{% url 'bookings:change_status' booking.pk 'checkin' %}" class="btn-primary w-full">Nhận phòng</a>{% endif %}
+            {% if booking.status == 'CHECKED_IN' %}
+              <a href="{% url 'services:add_to_booking' booking.pk %}" class="btn-secondary w-full">Ghi dịch vụ</a>
+              <a href="{% url 'billing:checkout' booking.pk %}" class="btn-primary w-full">Trả & thu tiền</a>
+            {% endif %}
+          {% endif %}
+          {% if booking.invoice %}<a href="{% url 'billing:invoice_pdf' booking.invoice.pk %}" class="btn-secondary w-full">Tải hóa đơn PDF</a>{% endif %}
+          <a href="{% url 'bookings:my_bookings' %}" class="btn-secondary w-full">Đặt phòng của tôi</a>
+          {% if is_front_desk %}<a href="{% url 'bookings:reception' %}" class="btn-secondary w-full">Quầy lễ tân</a>{% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

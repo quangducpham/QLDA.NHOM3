@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Đặt phòng {{ room.room_number }} – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+  <p class="text-xs font-semibold tracking-widest text-brand-700 uppercase mb-1">Bước 2 / 2</p>
+  <h1 class="text-2xl font-bold mb-1">Đặt phòng {{ room.room_number }}</h1>
+  <p class="text-slate-500 mb-6">{{ room.category.name }} · {{ room.room_type.name }} · {{ room.price_per_night|money }}đ/đêm</p>
+
+  <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 rounded-2xl p-4 mb-6 text-sm">
+    <b>✓ Cọc đã được xác nhận:</b> {{ deposit.amount|money }}đ
+    · Mã nội dung <b>{{ deposit.reference }}</b>
+    · {{ deposit.nights }} đêm ({{ deposit.check_in }} → {{ deposit.check_out }}).
+    Số tiền cọc đã được ghi vào phiếu; khi trả phòng sẽ được trừ vào hóa đơn.
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-7">
+    <form method="post" class="lg:col-span-2 bg-white rounded-2xl shadow-sm p-6 space-y-5">{% csrf_token %}
+      {{ form.room_id }}
+      {{ form.check_in.as_hidden }}
+      {{ form.check_out.as_hidden }}
+      {{ form.adults.as_hidden }}
+      {{ form.children.as_hidden }}
+      {{ form.non_field_errors }}
+
+      <h2 class="font-bold text-lg">Thông tin khách hàng</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div><label>Họ tên khách</label>{{ form.full_name }}<div class="text-rose-600 text-xs">{{ form.full_name.errors }}</div></div>
+        <div><label>Số điện thoại</label>{{ form.phone }}<div class="text-rose-600 text-xs">{{ form.phone.errors }}</div></div>
+        <div><label>CCCD/Hộ chiếu</label>{{ form.id_number }}<div class="text-rose-600 text-xs">{{ form.id_number.errors }}</div></div>
+        <div><label>Email</label>{{ form.email }}<div class="text-rose-600 text-xs">{{ form.email.errors }}</div></div>
+      </div>
+
+      <h2 class="font-bold text-lg pt-2">Ghi chú</h2>
+      <div>{{ form.note }}<div class="text-rose-600 text-xs">{{ form.note.errors }}</div></div>
+
+      <h2 class="font-bold text-lg pt-2">Dịch vụ đi kèm</h2>
+      <div class="grid sm:grid-cols-2 gap-2">
+        {% for service in services %}<label class="flex items-center gap-2 bg-slate-50 rounded-lg px-3 py-2 text-sm font-normal"><input type="checkbox" name="services" value="{{ service.pk }}" /> {{ service.name }} <span class="text-brand-700 ml-auto">{{ service.price|money }}đ</span></label>{% empty %}<p class="text-slate-400 text-sm">Chưa có dịch vụ.</p>{% endfor %}
+      </div>
+
+      <button class="btn-primary w-full !py-3">Xác nhận đặt phòng</button>
+    </form>
+
+    <aside class="bg-slate-900 text-white rounded-2xl p-6 h-fit sticky top-24">
+      <h3 class="font-bold mb-4">Tóm tắt đặt phòng</h3>
+      <div class="flex justify-between text-sm mb-2"><span>Phòng</span><span>{{ room.room_number }}</span></div>
+      <div class="flex justify-between text-sm mb-2"><span>Giá/đêm</span><span>{{ room.price_per_night|money }}đ</span></div>
+      <div class="flex justify-between text-sm mb-2"><span>Số đêm</span><span>{{ deposit.nights }}</span></div>
+      <div class="flex justify-between text-sm mb-2"><span>Tiền phòng</span><span>{{ room_total|money }}đ</span></div>
+      <div class="flex justify-between text-sm mb-2 text-amber-300"><span>Đã cọc</span><span>{{ deposit.amount|money }}đ</span></div>
+      <div class="flex justify-between text-lg font-bold border-t border-white/10 pt-3 mt-3"><span>Tiền phòng (chưa VAT/dịch vụ)</span><span>{{ room_total|money }}đ</span></div>
+      <a href="{% url 'bookings:deposit' %}?room={{ room.pk }}&check_in={{ deposit.check_in }}&check_out={{ deposit.check_out }}" class="block text-center text-sm text-slate-300 hover:text-white mt-5">← Đổi ngày/đổi cọc</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

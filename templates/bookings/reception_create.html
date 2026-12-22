@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}Tạo phiếu tại quầy – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-10">
+  <div class="flex items-end justify-between gap-4 mb-6">
+    <div>
+      <p class="section-kicker">Nghiệp vụ lễ tân</p>
+      <h1 class="section-title">Tạo phiếu tại quầy</h1>
+      <p class="text-slate-500 mt-2">Nhập thông tin khách, chọn phòng và xác nhận ngay.</p>
+    </div>
+    <a href="{% url 'bookings:reception' %}" class="btn-secondary">← Quay lại</a>
+  </div>
+
+  <form method="post" id="walkinForm" class="grid lg:grid-cols-[1fr_340px] gap-6 items-start">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+
+    <div class="space-y-5">
+      <section class="panel">
+        <div class="panel-header"><h2 class="font-bold text-lg">1. Thông tin khách hàng</h2></div>
+        <div class="panel-body grid sm:grid-cols-2 gap-4">
+          <div><label>Họ tên *</label>{{ form.full_name }}{{ form.full_name.errors }}</div>
+          <div><label>Số điện thoại *</label>{{ form.phone }}{{ form.phone.errors }}</div>
+          <div><label>CCCD / Hộ chiếu *</label>{{ form.id_number }}{{ form.id_number.errors }}</div>
+          <div><label>Email</label>{{ form.email }}{{ form.email.errors }}</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header"><h2 class="font-bold text-lg">2. Phòng & thời gian lưu trú</h2></div>
+        <div class="panel-body grid sm:grid-cols-2 gap-4">
+          <div class="sm:col-span-2"><label>Phòng *</label>
+            <select name="room_id" id="roomSelect" required>
+              <option value="">-- Chọn phòng trống --</option>
+              {% for room in rooms %}
+              <option value="{{ room.pk }}" data-price="{{ room.price_per_night }}" {% if form.room_id.value == room.pk %}selected{% endif %}>
+                {{ room.room_number }} – {{ room.category.name }} ({{ room.price_per_night|money }}đ/đêm)
+              </option>
+              {% endfor %}
+            </select>
+            {{ form.room_id.errors }}
+          </div>
+          <div><label>Ngày đến *</label>{{ form.check_in }}{{ form.check_in.errors }}</div>
+          <div><label>Ngày đi *</label>{{ form.check_out }}{{ form.check_out.errors }}</div>
+          <div><label>Người lớn</label>{{ form.adults }}{{ form.adults.errors }}</div>
+          <div><label>Trẻ em</label>{{ form.children }}{{ form.children.errors }}</div>
+          <div class="sm:col-span-2"><label>Ghi chú</label>{{ form.note }}{{ form.note.errors }}</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header"><h2 class="font-bold text-lg">3. Dịch vụ đi kèm</h2></div>
+        <div class="panel-body grid sm:grid-cols-2 gap-2">
+          {% for s in services %}
+          <label class="flex items-center gap-2 bg-slate-50 rounded-xl px-3 py-2.5 text-sm font-normal border border-slate-100">
+            <input type="checkbox" name="services" value="{{ s.pk }}" class="service-check" data-price="{{ s.price }}" /> {{ s.name }}
+            <span class="text-brand-700 ml-auto font-medium">{{ s.price|money }}đ</span>
+          </label>
+          {% empty %}<p class="text-slate-400 text-sm">Chưa có dịch vụ.</p>{% endfor %}
+        </div>
+      </section>
+    </div>
+
+    <aside class="panel lg:sticky lg:top-24">
+      <div class="panel-header"><h2 class="font-bold text-lg">Tóm tắt</h2></div>
+      <div class="panel-body">
+        <div class="flex justify-between text-sm mb-2"><span class="text-slate-500">Số đêm</span><b id="nights">1</b></div>
+        <div class="flex justify-between text-sm mb-2"><span class="text-slate-500">Tiền phòng</span><span id="roomTotal">0đ</span></div>
+        <div class="flex justify-between text-sm mb-2"><span class="text-slate-500">Dịch vụ</span><span id="serviceTotal">0đ</span></div>
+        <div class="flex justify-between text-sm mb-3"><span class="text-slate-500">Cọc 30%</span><span id="deposit" class="text-amber-700 font-semibold">0đ</span></div>
+        <div class="flex justify-between items-end border-t pt-3"><span class="text-sm text-slate-500">Tạm tính</span><b id="grandTotal" class="text-2xl text-brand-700">0đ</b></div>
+        <button type="submit" class="btn-primary w-full !py-3 mt-5">Tạo phiếu & xác nhận</button>
+      </div>
+    </aside>
+  </form>
+</div>
+
+<script>
+(function () {
+  const fmt = n => Math.round(n).toLocaleString('vi-VN').replace(/,/g, '.') + 'đ';
+  const room = document.getElementById('roomSelect');
+  const hin = document.getElementById('id_check_in');
+  const hout = document.getElementById('id_check_out');
+  const checks = [...document.querySelectorAll('.service-check')];
+  function update() {
+    const price = Number(room.selectedOptions[0]?.dataset.price || 0);
+    const nights = Math.max(1, Math.round((new Date(hout.value) - new Date(hin.value)) / 86400000) || 1);
+    const roomTotal = price * nights;
+    const serviceTotal = checks.filter(c => c.checked).reduce((s, c) => s + Number(c.dataset.price), 0);
+    document.getElementById('nights').textContent = nights;
+    document.getElementById('roomTotal').textContent = fmt(roomTotal);
+    document.getElementById('serviceTotal').textContent = fmt(serviceTotal);
+    document.getElementById('deposit').textContent = fmt(roomTotal * 0.3);
+    document.getElementById('grandTotal').textContent = fmt(roomTotal + serviceTotal);
+  }
+  [room, hin, hout, ...checks].forEach(el => el && el.addEventListener('change', update));
+  update();
+})();
+</script>
+{% endblock %}

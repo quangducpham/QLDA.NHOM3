@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% load static %}
+{% load money %}
+{% block title %}Thanh toán phiếu #{{ booking.pk }} – {{ hotel_name }}{% endblock %}
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-10">
+  <h1 class="text-2xl font-bold mb-1">Trả phòng & thanh toán</h1>
+  <p class="text-slate-500 mb-6">Phiếu #{{ booking.pk }} – {{ booking.customer.full_name }}</p>
+
+  <div class="bg-white rounded-2xl shadow-sm p-6 mb-5">
+    <div class="grid grid-cols-3 gap-4 text-center">
+      <div class="bg-teal-50 rounded-xl p-4"><p class="text-xs text-slate-500">Tiền phòng</p><b class="text-brand-700">{{ booking.room_total|money }}đ</b></div>
+      <div class="bg-amber-50 rounded-xl p-4"><p class="text-xs text-slate-500">Dịch vụ</p><b class="text-amber-700">{{ booking.service_total|money }}đ</b></div>
+      <div class="bg-rose-50 rounded-xl p-4"><p class="text-xs text-slate-500">Đã cọc</p><b class="text-rose-700">-{{ booking.deposit|money }}đ</b></div>
+    </div>
+    <p class="text-center text-slate-500 text-sm mt-4">VAT 10% sẽ được tự động tính trên tiền phòng + dịch vụ.</p>
+  </div>
+
+  <form method="post" class="bg-white rounded-2xl shadow-sm p-6 space-y-5">{% csrf_token %}
+    <div>
+      <label>Phương thức thanh toán (chọn “Chuyển khoản” để hiện mã QR)</label>
+      <select name="payment_method" id="paymentMethod" class="form-input">
+        <option value="CASH">Tiền mặt</option>
+        <option value="TRANSFER">Chuyển khoản</option>
+        <option value="CARD">Thẻ</option>
+      </select>
+    </div>
+
+    <!-- QR chuyển khoản: hiện khi chọn Chuyển khoản -->
+    <div id="qrBox" class="hidden border border-brand-100 bg-brand-50 rounded-2xl p-5">
+      <h3 class="font-bold text-brand-800 mb-3">Quét mã QR để chuyển khoản</h3>
+      <div class="grid sm:grid-cols-[220px_1fr] gap-5 items-start">
+        <div class="bg-white rounded-xl p-3 border text-center">
+          <img src="{% url 'billing:transfer_qr' booking.pk %}" alt="QR chuyển khoản phiếu #{{ booking.pk }}"
+               class="w-full max-w-[200px] mx-auto rounded-lg"
+               onerror="this.style.display='none';document.getElementById('qrMissing').classList.remove('hidden')" />
+          <p id="qrMissing" class="hidden text-xs text-rose-600 mt-2">Chưa có ảnh QR.</p>
+        </div>
+        <div class="text-sm text-slate-700 space-y-2">
+          <p><span class="text-slate-500">Ngân hàng:</span> <b>{{ hotel_bank }}</b></p>
+          <p><span class="text-slate-500">Số tài khoản:</span> <b>{{ hotel_account }}</b></p>
+          <p><span class="text-slate-500">Chủ tài khoản:</span> <b>{{ hotel_account_name }}</b></p>
+          <p><span class="text-slate-500">Số tiền:</span> <b>{{ transfer_amount|money }}đ</b></p>
+          <p><span class="text-slate-500">Nội dung:</span> <b>THANH TOAN PHIEU {{ booking.pk }}</b></p>
+          <p class="text-xs text-slate-500 pt-2">QR đã gồm số tài khoản và nội dung. Sau khi khách chuyển khoản thành công, bấm “Hoàn tất thanh toán &amp; xuất PDF”.</p>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="font-bold">Thông tin xuất hóa đơn VAT (để trống nếu khách không yêu cầu)</h2>
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div><label>Tên đơn vị</label><input name="tax_company" class="form-input" /></div>
+      <div><label>Mã số thuế (10 hoặc 13 số)</label><input name="tax_code" class="form-input" /></div>
+    </div>
+    <div><label>Địa chỉ</label><input name="tax_address" class="form-input" /></div>
+    <button class="btn-primary w-full !py-3">Hoàn tất thanh toán & xuất PDF</button>
+  </form>
+</div>
+
+<script>
+  (function () {
+    const sel = document.getElementById('paymentMethod');
+    const box = document.getElementById('qrBox');
+    function toggle() { box.classList.toggle('hidden', sel.value !== 'TRANSFER'); }
+    sel.addEventListener('change', toggle);
+    toggle();
+  })();
+</script>
+{% endblock %}
